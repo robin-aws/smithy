@@ -130,7 +130,7 @@ snapshots are *model-only*: they exist in the model to describe resource state
 for reasoning, and are never present on the wire. Features that are evaluated
 at runtime, such as waiters, may reference only the observable members.
 Model-only members are available only to build-time analysis such as the
-:ref:`conditions trait <conditions-trait>`.
+:ref:`contracts trait <contracts-trait>`.
 
 Reference handles
 ~~~~~~~~~~~~~~~~~
@@ -150,8 +150,9 @@ value. The handle mirrors the coordinates that locate the resource in a
 :ref:`world snapshot <world-snapshot>`: the service shape, then the resource
 shape, then the identifiers.
 
-``service`` is present only when the reference declares one. When a handle has a ``service``, ``resource`` resolves against that service. When
-it has none, ``resource`` requires the world snapshot to hold exactly one service
+``service`` is present only when the reference declares one. When a handle has
+a ``service``, ``resource`` resolves against that service. When it has none,
+``resource`` requires the world snapshot to hold exactly one service
 and resolves against it (see `Functions`_ below), so nothing has to guess a
 "current service". In either case the chosen service holds at most one instance,
 and resolving against one that holds more is an error. Addressing a specific

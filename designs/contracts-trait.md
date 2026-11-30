@@ -156,11 +156,11 @@ An operation precondition and a success postcondition for KMS' `Encrypt`. `input
 ```smithy
 @readonly
 @contracts({
-    keyEnabled: {
+    KeyEnabled: {
         expression: "requires(@, resource(before, input.key).properties.keyState == 'ENABLED')"
         documentation: "The key must exist and be ENABLED."
     }
-    echoesKeyId: {
+    EchoesKeyId: {
         expression: "requires(@, output.keyId == input.keyId)"
         documentation: "On success the response echoes the request's key id."
     }
@@ -176,11 +176,11 @@ A state-changing postcondition (KMS `ScheduleKeyDeletion` drives the key into `P
 
 ```smithy
 @contracts({
-    keyExists: {
+    KeyExists: {
         expression: "requires(@, resource(before, input.key) != `null`)"
         documentation: "The referenced key must exist."
     }
-    nowPendingDeletion: {
+    NowPendingDeletion: {
         expression: "requires(@, resource(after, input.key).properties.keyState == 'PENDING_DELETION')"
         documentation: "On success the key is in PENDING_DELETION."
     }

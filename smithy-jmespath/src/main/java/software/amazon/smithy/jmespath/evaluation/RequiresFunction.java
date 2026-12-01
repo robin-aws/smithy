@@ -8,14 +8,15 @@ import java.util.List;
 import software.amazon.smithy.jmespath.RuntimeType;
 
 /**
- * {@code requires(instance, predicate)} expresses a necessary precondition on an
- * operation instance: whenever the instance is a success (its {@code error} member
- * is null), {@code predicate} must be truthy. On a failure instance the requirement
- * is vacuously satisfied.
+ * {@code requires(call, &predicate)} expresses a necessary condition for success on an
+ * operation {@code call}: whenever the call is a success (its {@code error} member is
+ * null), {@code predicate} must be truthy. On a failed call the requirement is vacuously
+ * satisfied.
  *
- * <p>The predicate is evaluated eagerly. A necessary precondition reads only pre-call
- * state ({@code input} and {@code before}), which is present on both the success and
- * failure paths, so lazy evaluation buys nothing.
+ * <p>The predicate is an expression reference evaluated lazily against the call, and only
+ * when the call succeeded. A failed call never evaluates it, so a predicate that reads
+ * success-only state (such as {@code output} or an {@code after} snapshot, or one that
+ * would otherwise throw) does not break the vacuously-satisfied case.
  */
 class RequiresFunction implements Function {
     @Override
@@ -26,10 +27,15 @@ class RequiresFunction implements Function {
     @Override
     public <T> T apply(JmespathRuntime<T> runtime, List<FunctionArgument<T>> arguments) {
         checkArgumentCount(2, arguments);
-        T instance = arguments.get(0).expectObject();
-        T predicate = arguments.get(1).expectValue();
-        T error = runtime.value(instance, runtime.createString("error"));
-        boolean succeeded = runtime.is(error, RuntimeType.NULL);
-        return runtime.createBoolean(!succeeded || runtime.isTruthy(predicate));
+        T call = arguments.get(0).expectObject();
+        FunctionArgument<T> predicate = arguments.get(1);
+        predicate.expectExpression();
+        T error = runtime.value(call, runtime.createString("error"));
+        // On a failed call the requirement is vacuously satisfied, so the predicate is not
+        // evaluated. On a successful call it is evaluated lazily against the call.
+        if (!runtime.is(error, RuntimeType.NULL)) {
+            return runtime.createBoolean(true);
+        }
+        return runtime.createBoolean(runtime.isTruthy(predicate.evaluateExpression(call)));
     }
 }

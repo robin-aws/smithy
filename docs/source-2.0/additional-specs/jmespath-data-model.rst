@@ -204,13 +204,14 @@ or ``null`` when none matches. The returned resource instance is an object with
 
 ::
 
-    requires(call, predicate) -> boolean
+    requires(call, &predicate) -> boolean
 
-Declares a necessary precondition on an operation ``call``. When the call
-succeeds (its ``error`` is absent), ``predicate`` MUST be truthy; when the call
-fails the requirement is vacuously satisfied. ``predicate`` is evaluated
-eagerly, because a necessary precondition reads only pre-call state (``input``
-and ``before``) that is present on both the success and failure paths.
+Declares a necessary condition for success on an operation ``call``. When the
+call succeeds (its ``error`` is absent), ``predicate`` MUST be truthy; when the
+call fails the requirement is vacuously satisfied. ``predicate`` is an expression
+reference, evaluated against the ``call`` and only when it succeeded, so a
+predicate over success-only state (such as ``output`` or an ``after`` snapshot)
+is never evaluated on a failed call.
 
 
 .. _JMESPath: https://jmespath.org/

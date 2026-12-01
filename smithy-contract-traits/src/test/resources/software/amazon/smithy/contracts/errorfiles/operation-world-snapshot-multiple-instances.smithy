@@ -19,7 +19,7 @@ resource Key {
 @contracts({
     KeyRefPresent: {
         documentation: "A trivial precondition that does not read the world snapshot."
-        expression: "requires(@, input.keyRef != `null`)"
+        expression: "requires(@, &(input.keyRef != `null`))"
     }
 })
 @examples([
